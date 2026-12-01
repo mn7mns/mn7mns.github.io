@@ -128,10 +128,10 @@ const stripCerts = certs.filter((c) => existsSync(join(process.cwd(), 'public', 
 
     <section class="py-24" id="certifications">
       <h2 data-r class="font-mono text-2xl text-ice">Certifications</h2>
-      <p data-r class="mb-6 mt-2 text-sm text-dim">Green line = completed, yellow line = in progress. Select one to enlarge it and verify it online.</p>
+      <p data-r class="mb-6 mt-2 text-sm text-dim">Select any certificate to enlarge it and verify it online.</p>
       <label data-r class="mb-2 flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.05] px-5 py-3 backdrop-blur-xl focus-within:border-ice/60">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-dim" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search by name or issuer, e.g. Cisco, Linux, Saylor" aria-label="Search certifications" class="w-full bg-transparent font-mono text-sm text-fg outline-none placeholder:text-dim" />
+        <input id="q" type="search" placeholder="Search by name or issuer" aria-label="Search certifications" class="w-full bg-transparent font-mono text-sm text-fg outline-none placeholder:text-dim" />
       </label>
       <p id="count" class="mb-8 pl-5 font-mono text-xs text-dim" aria-live="polite">{total} of {total}</p>
       <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
