@@ -1,0 +1,397 @@
+---
+import '../styles/global.css';
+import { certs, wip } from '../data/certs';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+// ---- Content ----
+const summary = 'Passionate and technical High School Graduate with a comprehensive self-directed foundation in **Cybersecurity, Systems Administration, and Software Engineering**. Possess over 40 accredited industry certifications from Microsoft, Cisco, The Linux Foundation, Saylor University, AWS, Accenture, and Fortinet. Currently pursuing an online degree in Computer Science while seeking an entry-level position in IT support, systems administration, network defense or other IT fields.';
+const email = 'mn7mnsr5@proton.me';
+const credly = 'https://www.credly.com/users/mannah-mansur';
+// StatCounter 
+const sc = { project: '13376005', security: 'b6dd0653' };
+const raw: [string, string[], string[]][] = [
+  ['Operating Systems', ['Linux (Arch, Debian, Kali, + 30 more)', 'Windows Server', 'System Hardware Support'], ['Linux Servers', 'Virtualization', 'Scripting', 'Command Languages', 'Software Installation', 'File Management', 'Troubleshooting', 'Failure Analysis', 'Build Automation', 'Computer Network Management', 'Internet Protocol (IP)', 'Internet Of Things (IoT)', 'Disaster Recovery', 'System Integrity']],
+  ['Cybersecurity', ['Ethical Hacking', 'Network Defense', 'Threat Management', 'Endpoint Security', 'ISO 27001'], ['Network Security', 'Cybersecurity', 'Application Security', 'Cyber Defense', 'Cyber Warfare', 'Information Security Management', 'Information Security Analysis', 'Penetration Testing', 'Risk Management', 'Risk Assessment', 'Risk Mitigation', 'Security Awareness', 'Threat Detection', 'Threat Intelligence', 'Vulnerability Management', 'Vulnerability Assessment', 'Vulnerability Scanning', 'Incident Response', 'Event Logging', 'Evidence Management', 'Firewalls', 'Fortinet', 'Antivirus Software', 'Symantec Endpoint Protection', 'Security Controls', 'Security Policies', 'Social Engineering', 'Public Key Cryptography', 'Physical Security', 'Wireless Security', 'Mobile Security', 'Mobile Device Management (MDM)', 'Supply Chain Analysis', 'Governance', 'Safety Principles']],
+  ['Software & Web', ['Secure Software Development', 'Web/API Auth', 'AI/ML Integration', 'UX Design', 'Web Analytics'], ['Secure Coding', 'Code Review', 'Authentication', 'OAuth', 'OpenID Connect', 'Single Sign-On (SSO)', 'Access Control', 'Role-Based Access Control (RBAC)', 'Artificial Intelligence (AI)', 'Artificial Intelligence Applications', 'AI Ethics', 'Prompt Engineering', 'Software Project Management']],
+  ['Cloud & Tools', ['AWS Cloud', 'QuickSight', 'End User Computing', 'Git', 'Agile Project Management'], ['Amazon Web Services (AWS)', 'Cloud Computing', 'Cloud Infrastructure', 'Cloud Security', 'Cloud Storage']],
+];
+const skills = raw.map(([k, a, b]) => [k, a, [...new Set(b)].filter((x) => !a.includes(x))] as [string, string[], string[]]);
+const chip = 'rounded-full border border-white/15 px-3 py-1 font-mono text-xs text-dim transition hover:border-ice hover:text-ice';
+const freelance = [
+  'Diagnosed, repaired, and optimized over **100+ desktop PCs and laptops** for family, peers, and educators, handling physical overhauls, thermal paste application, CMOS resets, RAM diagnostic testing, component upgrades, and custom desktop builds.',
+  'Resolved complex operating system issues, dual-boot configurations (**Linux/Windows**), drive mounting failures, and storage optimization across varied consumer and enterprise hardware.',
+  'Provided extensive remote technical support via **Remote Desktop** tools to fix system software bugs, remove malware, configure network adapters, and remediate OS-level failures.',
+  'Engineered, deployed, and maintained physical and virtual **homelab/server infrastructure**, configuring local network topologies, system monitoring, diagnostic workflows, and automated backup routines.',
+  'Conducted fine-tuning, local deployment, and inference management of open-source **Large Language Models (LLMs)** and generative AI models on hardware-constrained environments to maximize local AI performance.',
+  'Developed and built native Android applications using **Android Studio**, integrating custom user interfaces, local storage management, and secure networking APIs.',
+  'Performed **reverse engineering** and software analysis of compiled executables to debug system faults, analyze binary runtime behavior, and assess security vulnerabilities.',
+  'Leveraged professional design tools across the **Adobe Creative Suite** (Photoshop, Illustrator, Premiere Pro) to produce digital branding, technical documentation, and visual project assets.',
+  'Contributed code, bug fixes, and documentation to multiple open-source software and cybersecurity repositories on **GitHub**, engaging in active **open-source** collaboration.',
+];
+const sims: [string, string[]][] = [
+  ['Datacom · Cyber Security Operations', ["Completed a simulation focussed on how Datacom's cybersecurity team helps protect its clients", "Investigated a cyberattack and produced a comprehensive report documenting findings and outlining key recommendations to improve a client's cybersecurity posture", 'Conducted a comprehensive risk assessment']],
+  ['Mastercard · Cybersecurity', ["Completed a job simulation where I served as an analyst on Mastercard's Security Awareness Team", 'Helped identify and report security threats such as phishing', 'Analyzed and identified which areas of the business needed more robust security training and implemented training courses and procedures for those teams']],
+  ['PwC US · Cyber Security Consulting', ['Completed a job simulation focused on a cybersecurity risk assessment for PwC', 'Determined if controls were missing from a process and identified risks associated with those gaps', 'Completed a Test of Design and Operating Effectiveness documentation']],
+  ['Deloitte Australia · Cyber', ['Completed a job simulation involving reading web activity logs', 'Supported a client in a cyber security breach', 'Answered questions to identify suspicious user activity']],
+  ['Deloitte Australia · Technology', ['Completed a job simulation involving development and coding', 'Wrote a proposal for creating a dashboard']],
+  ['BCG Platinion · IT Architecture', ['Assessed SmartBank, prioritized its key pain points, designed solutions, and built the project plan']],
+];
+const m4box = 'Built a low-power personal cloud server appliance on a Raspberry Pi 5 (8GB); configured M4-OS (Debian/Docker) to host Nextcloud, Immich, Pi-hole, and Databag, with zero-trust remote access (Tailscale/Tor) and a full commercialization blueprint.\n\nRecognized as the top-performing project in the section for the final Business Studies curriculum, praised for digital sovereignty and data privacy.';
+const projects = [
+  { name: 'M4 BOX', stack: 'Raspberry Pi 5 · Debian 12 · Docker', text: 'A plug-and-play private home server. Hosts Nextcloud, Immich, Pi-hole and Databag with zero-trust remote access (Tailscale/Tor). Top project in its Business Studies section.', open: true },
+  { name: 'M4 OS 2.0', stack: 'Linux kernel · C · Shell · LiveBoot (in development)', text: 'A Debian-based OS for penetration testers: pre-installed security tools, a LiveBoot USB mode with an emergency kill-switch, tuned for x86 and ARM.' },
+];
+const links = [['Certifications', '#certifications'], ['Experience', '#experience'], ['Skills', '#skills'], ['Projects', '#projects'], ['Contact', '#contact']];
+// scrolling skills bar
+const barSkills = ['Network Security', 'Cybersecurity', 'Amazon Web Services (AWS)', 'Application Security', 'Cyber Defense', 'Cyber Warfare', 'Information Security Management', 'Penetration Testing', 'Risk Management', 'Secure Coding', 'Security Awareness', 'System Integrity', 'Threat Detection', 'Threat Intelligence', 'Threat Management', 'Vulnerability Management', 'Access Control', 'Antivirus Software', 'Artificial Intelligence Applications', 'Authentication', 'Build Automation', 'Cloud Computing', 'Cloud Infrastructure', 'Cloud Security', 'Cloud Storage', 'Code Review', 'Computer Network Management', 'Ethical Hacking', 'Event Logging', 'Firewalls', 'Fortinet', 'Incident Response', 'Information Security Analysis', 'Internet Of Things (IoT)', 'Linux Servers', 'Mobile Device Management (MDM)', 'Mobile Security', 'OAuth', 'OpenID Connect', 'Prompt Engineering', 'Public Key Cryptography', 'Risk Assessment', 'Risk Mitigation', 'Scripting', 'Security Controls', 'Social Engineering', 'Software Project Management', 'Supply Chain Analysis', 'Symantec Endpoint Protection', 'Troubleshooting', 'Virtualization', 'Vulnerability Assessment', 'Windows Server', 'Wireless Security'];
+const B = (s: string) => s.split('**').map((t, i) => (i % 2 ? `<strong class="font-medium text-fg">${t}</strong>` : t)).join('');
+const card = '@container group relative block aspect-[4/3] w-full overflow-hidden rounded-md border-b-4 bg-black text-left';
+const glass = 'absolute inset-x-0 bottom-0 flex h-1/2 flex-col justify-end overflow-hidden bg-black/35 p-[4cqw] backdrop-blur-md';
+const total = certs.length + wip.length;
+const stripCerts = certs.filter((c) => existsSync(join(process.cwd(), 'public', 'certs', `${c.slug}.png`)));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mannah Mansur · Systems, Security & Software</title>
+  <meta name="description" content="Mannah Mansur, a cybersecurity and systems student in Dammam: 40+ verified certifications, hands-on projects and freelance IT experience." />
+  <link rel="canonical" href="https://mannahmansur27.is-a.dev/" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased">
+  <div id="bar" class="fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-ice"></div>
+
+  <!-- Floating islands -->
+  <header class="pointer-events-none fixed inset-x-0 top-4 z-40 flex items-start justify-between gap-3 px-4 md:px-8">
+    <a id="navname" href="#top" data-go="0" class="island pointer-events-auto opacity-0 !text-fg !normal-case !tracking-normal"><span id="navtext" class="inline-block font-mono text-sm font-semibold">Mannah Mansur</span></a>
+    <div id="menuwrap" class="pointer-events-auto relative md:hidden">
+      <button id="menubtn" aria-expanded="false" aria-controls="menu" class="island flex cursor-pointer items-center gap-2 opacity-0">Menu <svg width="14" height="10" viewBox="0 0 14 10" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 1h14M0 5h14M0 9h14"/></svg></button>
+      <nav id="menu" hidden class="absolute right-0 top-12 flex flex-col items-end gap-2">
+        {links.map(([l, h]) => <a class="island whitespace-nowrap" href={h} data-go={h}>{l}</a>)}
+      </nav>
+    </div>
+    <nav id="desknav" class="pointer-events-auto flex flex-wrap justify-end gap-2 opacity-0 max-md:hidden">
+      {links.map(([l, h]) => <a class="island whitespace-nowrap" href={h} data-go={h}>{l}</a>)}
+    </nav>
+  </header>
+
+  <main id="top" class="mx-auto max-w-5xl px-5">
+    <section id="hero" class="relative min-h-screen">
+      <div id="stack" class="pointer-events-none fixed inset-0 z-30 grid place-items-center text-center">
+        <div>
+          <div id="avwrap"><img id="avatar" src="/avatar.png" alt="Profile icon placeholder" class="mx-auto mb-10 h-28 w-28" /></div>
+          <h1 id="name" data-text="Mannah Mansur" aria-label="Mannah Mansur" class="min-h-[1.3em] font-mono text-3xl font-semibold tracking-tight md:text-5xl">Mannah Mansur</h1>
+        </div>
+      </div>
+      <div id="skillbar" class="marquee bleed-abs top-[70%] border-y border-white/10 py-3 opacity-0" aria-hidden="true" style={`--dur:${barSkills.length * 1.875}s`}>
+        <div class="marquee-track">
+          {[0, 1].map(() => <ul class="marquee-set">{barSkills.map(t => <li>{t}<span>///////</span></li>)}</ul>)}
+        </div>
+      </div>
+      <p id="hint" class="absolute inset-x-0 bottom-8 text-center font-mono text-[11px] tracking-[.3em] text-dim opacity-0">SCROLL</p>
+    </section>
+
+    <section id="intro" class="flex min-h-screen flex-col justify-center py-24">
+      <h2 id="headline" class="font-display text-[clamp(3rem,10vw,8rem)] leading-[1.02]">
+        <span class="line block overflow-hidden pb-[.12em]"><span class="block">I build, fix</span></span>
+        <span class="line block overflow-hidden pb-[.12em]"><span class="block">and <em class="text-ice">secure</em></span></span>
+        <span class="line block overflow-hidden pb-[.12em]"><span class="block">systems.</span></span>
+      </h2>
+      <p data-r class="mt-10 max-w-3xl font-display text-xl leading-snug text-dim md:text-3xl" set:html={B(summary)} />
+      <div data-r class="mt-10 flex flex-wrap gap-3">
+        <a class="btn btn-fill" href="#certifications" data-go="#certifications">Verify my certifications</a>
+        <a class="btn" href="/cv.pdf" download>Download CV</a>
+        <a class="btn btn-fill" href="#contact" data-go="#contact">Contact me</a>
+        <a class="btn" href={credly} target="_blank" rel="noopener noreferrer">Credly</a>
+      </div>
+    </section>
+
+    <div class="marquee bleed mt-16" aria-hidden="true" hidden={!stripCerts.length} style={`--dur:${stripCerts.length * 3}s`}>
+      <div class="marquee-track">
+        {[0, 1].map(() => (
+          <ul class="marquee-set gap-3 pr-3">
+            {stripCerts.map(c => (
+              <li class="h-28 w-40 shrink-0 overflow-hidden rounded border-b-2 border-ice bg-black"><img class="thumb h-full w-full object-cover" src={`/certs/thumbs/${c.slug}.webp`} alt="" loading="lazy" width="160" height="112" /></li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+
+    <section class="py-24" id="certifications">
+      <h2 data-r class="font-mono text-2xl text-ice">Certifications</h2>
+      <p data-r class="mb-6 mt-2 text-sm text-dim">Green line = completed, yellow line = in progress. Select one to enlarge it and verify it online.</p>
+      <label data-r class="mb-2 flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.05] px-5 py-3 backdrop-blur-xl focus-within:border-ice/60">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-dim" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search by name or issuer, e.g. Cisco, Linux, Saylor" aria-label="Search certifications" class="w-full bg-transparent font-mono text-sm text-fg outline-none placeholder:text-dim" />
+      </label>
+      <p id="count" class="mb-8 pl-5 font-mono text-xs text-dim" aria-live="polite">{total} of {total}</p>
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {certs.map(c => (
+          <li data-r data-q={`${c.title} ${c.issuer}`.toLowerCase()}>
+            <button class={`${card} border-ok`} data-cert data-slug={c.slug} data-title={c.title} data-issuer={c.issuer} data-url={c.url}>
+              <img class="thumb h-full w-full object-cover transition duration-500 group-hover:scale-105" src={`/certs/thumbs/${c.slug}.webp`} alt={`${c.title} certificate`} loading="lazy" />
+              <div class={glass}><span class="line-clamp-3 text-[length:clamp(.72rem,4.6cqw,1rem)] font-medium leading-tight">{c.title}</span><span class="mt-1 truncate font-mono text-[length:clamp(.6rem,3.4cqw,.72rem)] text-black">{c.issuer}</span></div>
+            </button>
+          </li>
+        ))}
+        {wip.map(([t, i]) => (
+          <li data-r data-q={`${t} ${i}`.toLowerCase()}>
+            <div class={`${card} border-wip`}>
+              <img class="thumb h-full w-full object-cover" src="/certs/in-progress.png" alt={`${t}: in progress`} loading="lazy" />
+              <div class={glass}><span class="line-clamp-3 text-[length:clamp(.72rem,4.6cqw,1rem)] font-medium leading-tight">{t}</span><span class="mt-1 truncate font-mono text-[length:clamp(.6rem,3.4cqw,.72rem)] text-black">{i}</span></div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="pb-10 pt-24" id="experience">
+      <h2 data-r class="mb-10 font-mono text-2xl text-ice">Experience</h2>
+      <div class="space-y-14">
+        <article data-r class="border-l border-ice/40 pl-6">
+          <h3 class="text-lg font-semibold">Independent Hardware, Systems & Software Specialist</h3>
+          <p class="mt-1 font-mono text-xs text-ice">2020 – Present · Self-Employed / Freelance Technical Operations · Remote & On-Site</p>
+          <ul class="mt-4 list-disc space-y-2 pl-5 text-dim">{freelance.map(p => <li set:html={B(p)} />)}</ul>
+        </article>
+        <article data-r class="border-l border-ice/40 pl-6">
+          <h3 class="text-lg font-semibold">Virtual Job Simulations: Cybersecurity, Technology & IT Architecture</h3>
+          <p class="mt-1 font-mono text-xs text-ice">Oct 2026 – Nov 2026 · Forage (Deloitte, PwC, Mastercard, Datacom, BCG Platinion) · Remote</p>
+          <div class="mt-6 grid gap-4 md:grid-cols-2">
+            {sims.map(([t, pts]) => (
+              <div class="rounded-md border border-white/10 p-5">
+                <h4 class="font-mono text-sm">{t}</h4>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-dim">{pts.map(p => <li>{p}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="py-10" id="skills">
+      <div data-r class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-mono text-2xl text-ice">Skills</h2><a class="btn !px-3 !py-1.5 !text-xs" href="https://www.credly.com/users/mannah-mansur/skills" target="_blank" rel="noopener noreferrer">Verify skills ↗</a></div>
+      <p data-r class="mb-8 mt-2 text-sm text-dim">Tap a card to expand it and see every skill in that group.</p>
+      <div class="grid items-start gap-5 md:grid-cols-2">
+        {skills.map(([k, shown, extra]) => (
+          <article data-r class="sk rounded-md border border-white/10 bg-white/[0.02]">
+            <button data-sk aria-expanded="false" class="flex w-full cursor-pointer items-center justify-between gap-4 p-6 text-left">
+              <span><span class="block font-display text-4xl">{k}</span><span class="mt-1 block font-mono text-xs text-ice">{shown.length + extra.length} skills · tap to expand</span></span>
+              <span class="plus grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ice/50 text-ice transition-transform duration-300"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 0v14M0 7h14"/></svg></span>
+            </button>
+            <ul class="flex flex-wrap gap-2 px-6 pb-6">{shown.map(t => <li class={chip}>{t}</li>)}</ul>
+            <div class="sk-more"><div><ul class="flex flex-wrap gap-2 px-6 pb-6">{extra.map(t => <li class={chip}>{t}</li>)}</ul></div></div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-24 pt-10" id="projects">
+      <h2 data-r class="mb-10 font-mono text-2xl text-ice">Projects</h2>
+      <div class="grid gap-5 md:grid-cols-2">
+        {projects.map(p => p.open ? (
+          <button data-r data-proj data-title={p.name} data-issuer={p.stack} data-body={m4box} class="glow w-full cursor-pointer rounded-md border p-6 text-left transition">
+            <h3 class="text-xl font-semibold">{p.name}</h3>
+            <p class="mt-1 font-mono text-xs text-ice">{p.stack}</p>
+            <p class="mt-4 text-dim">{p.text}</p>
+            <p class="mt-5 font-mono text-xs text-ice">Tap to open · View PDF →</p>
+          </button>
+        ) : (
+          <article data-r class="rounded-md border border-white/10 p-6 transition hover:border-ice/60">
+            <h3 class="text-xl font-semibold">{p.name}</h3>
+            <p class="mt-1 font-mono text-xs text-ice">{p.stack}</p>
+            <p class="mt-4 text-dim">{p.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="py-32 text-center" id="contact">
+      <h2 data-r class="font-mono text-2xl text-ice">Contact</h2>
+      <p data-r class="mx-auto mb-8 mt-3 max-w-md text-dim">Open to entry-level IT support, systems administration and network defense roles.</p>
+      <div data-r><a class="btn btn-fill" href={`mailto:${email}`}>{email}</a></div>
+    </section>
+    <footer class="border-t border-white/10 py-8 text-center font-mono text-[11px] leading-relaxed text-dim">
+      <p class="mx-auto max-w-xl">Privacy: this site uses <a class="text-ice underline" href="https://statcounter.com/about/legal/" target="_blank" rel="noopener noreferrer">StatCounter</a> analytics for usage-understanding purposes only. It may set cookies and collect standard visit data.</p>
+    </footer>
+  </main>
+
+  <dialog id="dlg" class="m-auto max-h-[92vh] w-[92vw] max-w-3xl overflow-y-auto rounded-lg border border-white/10 bg-[#0e1013] p-4 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-sm">
+    <div id="dwrap" class="relative min-h-[11rem] rounded bg-white/5">
+      <img id="dimg" alt="" class="max-h-[65vh] w-full rounded object-contain transition duration-300" />
+    </div>
+    <h3 id="dtitle" class="mt-4 text-lg font-semibold"></h3>
+    <p id="dissuer" class="font-mono text-xs text-dim"></p>
+    <p id="dbody" class="mt-4 hidden whitespace-pre-line text-sm text-dim"></p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <a id="dverify" class="btn btn-fill" target="_blank" rel="noopener noreferrer">Verify online</a>
+      <a id="dpdf" class="btn" target="_blank" rel="noopener">Open PDF</a>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </div>
+  </dialog>
+  {sc.project && sc.security && (
+    <>
+      <script is:inline set:html={`var sc_project=${Number(sc.project)};var sc_invisible=1;var sc_security="${sc.security}";`}></script>
+      <script is:inline async src="https://www.statcounter.com/counter/counter.js"></script>
+      <noscript><a title="Web Analytics" href="https://statcounter.com/" target="_blank" rel="noopener"><img src={`https://c.statcounter.com/${sc.project}/0/${sc.security}/1/`} alt="Web Analytics" referrerpolicy="no-referrer-when-downgrade" /></a></noscript>
+    </>
+  )}
+</body>
+</html>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import Lenis from 'lenis';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id: string) => document.getElementById(id) as any;
+
+  // 1. Smooth scroll (Lenis) GSAP's clock
+  const lenis = new Lenis();
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll<HTMLElement>('[data-go]').forEach((a) =>
+    a.addEventListener('click', (e) => { e.preventDefault(); const g = a.dataset.go!; lenis.scrollTo(g === '0' ? 0 : g, { offset: -20 }); }));
+
+  // 2. Hero: name decrypts (scrubbed)
+  const nameEl = $('name');
+  const text: string = nameEl.dataset.text;
+  const noise = '!<>-_\\/[]{}=+*^?#0123456789';
+  const rnd = () => noise[(Math.random() * noise.length) | 0];
+  const state = { p: 0 };
+  let docked = false;
+  const paint = () => {
+    const n = Math.floor(state.p * text.length);
+    nameEl.textContent = [...text].map((c, i) => (c === ' ' || i < n ? c : rnd())).join('');
+  };
+  //letters flicker for ~0.4s
+  const glitch = () => {
+    if (!docked) {
+      const hit = new Set([0, 0, 0].map(() => (Math.random() * text.length) | 0));
+      let f = 0;
+      const id = setInterval(() => {
+        nameEl.textContent = [...text].map((c, i) => (hit.has(i) && c !== ' ' ? rnd() : c)).join('');
+        if (++f > 8) { clearInterval(id); nameEl.textContent = text; }
+      }, 50);
+    }
+    setTimeout(glitch, 3500 + Math.random() * 3000);
+  };
+  if (still) {
+    gsap.set(['#menubtn', '#desknav', '#hint', '#navname', '#skillbar'], { opacity: 1 });
+    gsap.set('#stack', { display: 'none' });
+  } else {
+    paint();
+    gsap.timeline()
+      .from('#avatar', { opacity: 0, scale: 0.9, duration: 0.8, ease: 'power2.out' })
+      .to(state, { p: 1, duration: 1.8, ease: 'none', onUpdate: paint, onComplete: paint }, '-=0.2')
+      .add(() => { gsap.to(['#menubtn', '#desknav', '#hint', '#skillbar'], { opacity: 1, duration: 0.8 }); setTimeout(glitch, 2500); }, '+=0.2');
+
+    // name , so the scrubbed move can be computed
+    const base = () => {
+      const r = nameEl.getBoundingClientRect();
+      return { cx: r.left + r.width / 2 - +gsap.getProperty(nameEl, 'x'), cy: r.top + r.height / 2 - +gsap.getProperty(nameEl, 'y'), w: r.width / +gsap.getProperty(nameEl, 'scaleX') };
+    };
+    const tgt = () => $('navtext').getBoundingClientRect();
+    gsap.to(nameEl, {
+      x: () => tgt().left + tgt().width / 2 - base().cx,
+      y: () => tgt().top + tgt().height / 2 - base().cy,
+      scale: () => tgt().width / base().w,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#hero', start: 'top top', end: '+=320', scrub: 0.4, invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const d = self.progress > 0.97;
+          if (d === docked) return;
+          docked = d;
+          gsap.to('#navname', { opacity: d ? 1 : 0, duration: 0.25 });
+          gsap.to(nameEl, { autoAlpha: d ? 0 : 1, duration: 0.25 });
+        },
+      },
+    });
+    gsap.to('#avwrap', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=320', scrub: true } });
+    gsap.from('#intro .line > span', { yPercent: 115, duration: 1, stagger: 0.35, ease: 'power2.out', scrollTrigger: { trigger: '#headline', start: 'top 88%', end: 'bottom 45%', scrub: 0.6 } });
+    gsap.set('[data-r]', { opacity: 0, y: 28 });
+    ScrollTrigger.batch('[data-r]', {
+      start: 'top 92%', once: true,
+      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power2.out' }),
+    });
+    gsap.to('#bar', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
+  }
+
+  // menu button
+  const menu = $('menu'), mb = $('menubtn');
+  const setMenu = (open: boolean) => {
+    mb.setAttribute('aria-expanded', String(open)); menu.hidden = !open;
+    if (open) gsap.fromTo('#menu a', { opacity: 0, y: -10, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' });
+  };
+  mb.addEventListener('click', () => setMenu(menu.hidden));
+  menu.querySelectorAll('a').forEach((a: Element) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('#menuwrap')) setMenu(false); });
+
+  // skill cards expand
+  document.querySelectorAll<HTMLElement>('[data-sk]').forEach((b) => b.addEventListener('click', () => {
+    b.setAttribute('aria-expanded', String(b.closest('.sk')!.classList.toggle('open')));
+  }));
+
+  // 3. certificate search
+  const items = [...document.querySelectorAll<HTMLElement>('li[data-q]')];
+  $('q').addEventListener('input', (e: Event) => {
+    const v = (e.target as HTMLInputElement).value.trim().toLowerCase();
+    let n = 0;
+    items.forEach((li) => { const ok = li.dataset.q!.includes(v); li.hidden = !ok; if (ok) { n++; gsap.set(li, { opacity: 1, y: 0 }); } });
+    $('count').textContent = `${n} of ${items.length}`;
+    ScrollTrigger.refresh();
+  });
+
+  // 4. certificates (image + verify) M4 BOX (details + PDF)
+  document.querySelectorAll<HTMLImageElement>('img.thumb').forEach((img) =>
+    img.addEventListener('error', () => {
+      if (img.src.includes('/thumbs/')) img.src = img.src.replace('/thumbs/', '/').replace('.webp', '.png'); 
+      else if (!img.src.endsWith('missing.png')) img.src = '/certs/missing.png';
+    }));
+  const dlg = $('dlg') as HTMLDialogElement;
+  // small thumbnail shows first; full-quality PNG replaces it
+  let current = '';
+  const loadFull = (slug: string) => {
+    const im = $('dimg');
+    current = slug;
+    im.style.opacity = '0';            
+    im.removeAttribute('src');         
+    im.onload = () => { im.style.opacity = '1'; };
+    im.onerror = () => im.removeAttribute('src');
+    im.src = `/certs/thumbs/${slug}.webp`;
+    const hi = new Image();
+    hi.onload = hi.onerror = () => {
+      if (current !== slug) return; // different certificate was opened
+      im.onerror = null;
+      im.src = hi.naturalWidth ? `/certs/${slug}.png` : '/certs/missing.png';
+    };
+    hi.src = `/certs/${slug}.png`;
+  };
+  const show = (d: DOMStringMap, project: boolean, pdf: string) => {
+    $('dtitle').textContent = d.title; $('dissuer').textContent = d.issuer; $('dimg').alt = `${d.title} certificate`;
+    $('dimg').alt = project ? '' : `${d.title} certificate, ${d.issuer}`;
+    $('dwrap').classList.toggle('hidden', project); $('dverify').classList.toggle('hidden', project);
+    $('dbody').classList.toggle('hidden', !project); $('dbody').textContent = project ? d.body : '';
+    $('dpdf').href = pdf; $('dpdf').textContent = project ? 'View PDF' : 'Open PDF';
+    if (!project) { loadFull(d.slug!); $('dverify').href = d.url; }
+    lenis.stop(); dlg.showModal();
+    if (!still) gsap.from(dlg, { opacity: 0, scale: 0.94, duration: 0.3, ease: 'power2.out' });
+  };
+  document.querySelectorAll<HTMLElement>('[data-cert]').forEach((b) => b.addEventListener('click', () => show(b.dataset, false, `/certs/${b.dataset.slug}.pdf`)));
+  document.querySelectorAll<HTMLElement>('[data-proj]').forEach((b) => b.addEventListener('click', () => show(b.dataset, true, '/projects/m4-box.pdf')));
+  dlg.addEventListener('close', () => lenis.start());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

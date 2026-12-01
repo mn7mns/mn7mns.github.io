@@ -1,0 +1,14 @@
+# Mannah Mansur
+
+> Cybersecurity, systems administration and software engineering student Saudi Arabia. Self-taught, with 40+ accredited certifications and freelance hardware and systems work since 2020.
+
+Website: https://mannahmansur27.is-a.dev/
+
+## Skills
+- Operating systems: Linux (Arch, Debian, Kali and 30+ more), Windows Server, system hardware support
+- Cybersecurity: ethical hacking, network defense, threat management, endpoint security, ISO 27001
+- Software and web: secure software development, web/API authentication, AI/ML integration, UX design, web analytics
+- Cloud and tools: AWS, QuickSight, end user computing, Git, Agile project management
+
+## Experience
+- [Experience](https://mannahmansur27.is-a.dev/#experience): freelance hardware, systems and software specialist (2020 to present) and Forage job simulations (Datacom, Mastercard, PwC, Deloitte, BCG Platinion).
